@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Vision test{% endblock %} · VisionCare</title>
+  <link rel="icon" href="{{ url_for('static', filename='eye.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vision.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  {% macro brand() %}
+    <span class="brand"><img src="{{ url_for('static', filename='eye.svg') }}" width="40" height="34" alt="">VisionCare</span>
+  {% endmacro %}
+  {% block header %}
+  <header>
+    <nav class="wrap" aria-label="Account">
+      <a href="/dashboard" aria-label="VisionCare dashboard">{{ brand() }}</a>
+      {% block navigation %}<a id="exit" href="/dashboard">Exit test</a>{% endblock %}
+    </nav>
+  </header>
+  {% endblock %}
+  {% block content %}{% endblock %}
+</body>
+</html>

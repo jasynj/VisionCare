@@ -1,60 +1,46 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vision Test - Auth</title>
-    <link rel="icon" type="image/webp" href="logo(1).png" />
-    <link
-      rel="stylesheet"
-      href="{{ url_for('static', filename='auth.css') }}"
-    />
-  </head>
-
-  <body>
-    <div class="background"></div>
-    <div class="container">
-      <!-- Signup Form -->
-      <img
-        src="{{ url_for('static', filename='logo(1).png') }}"
-        alt="Vision Test Logo"
-        class="logo"
-      />
-      <form id="signup-form" class="hidden">
-        <h2>Signup</h2>
-        <h2>Let's Get Started</h2>
-        <p>Please complete this form to begin your prescription renewal.</p>
-        <input type="text" placeholder="First Name" id="firstName" required />
-        <input type="text" placeholder="Last Name" id="lastName" required />
-        <input type="date" placeholder="Date of Birth" id="dob" required />
-        <input type="email" placeholder="Email" id="signupEmail" required />
-        <input
-          type="password"
-          placeholder="Password"
-          id="signupPassword"
-          required
-        />
-        <button type="submit">Create Account</button>
-      </form>
-
-      <!-- Login Form (initially hidden) -->
-      <form id="login-form">
-        <h2>Login</h2>
-        <input type="email" id="login-email" placeholder="Email" required />
-        <input
-          type="password"
-          id="login-password"
-          placeholder="Password"
-          required
-        />
-        <button type="submit">Log In</button>
-      </form>
-
-      <!-- Toggle Button -->
-      <button type="button" class="toggle-link" onclick="toggleForms()">
-        Don't have an account? Sign Up
-      </button>
+{% extends 'base.html' %}
+{% block title %}Sign in{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/auth.css">{% endblock %}
+{% block header %}{% endblock %}
+{% block content %}
+<main class="auth">
+  <div class="coast">
+    {{ brand() }}
+    <div class="intro">
+      <h2>Check your vision<br>from home.</h2>
+      <p>Use your laptop and phone together to take a vision test and track your results over time.</p>
     </div>
-    <script src="{{ url_for('static', filename='auth.js') }}"></script>
-  </body>
-</html>
+  </div>
+  <div class="panel">
+    <div class="account">
+      {% for signup in [false, true] %}
+      <form id="{{ 'signup' if signup else 'login' }}" method="post" {% if signup %}hidden{% endif %}>
+        <h1 tabindex="-1">{{ 'Create an account' if signup else 'Welcome back' }}</h1>
+        <p>{{ 'Enter your details to get started.' if signup else 'Sign in to your VisionCare account.' }}</p>
+        {% if signup %}
+        <div class="names">
+          <label>First name<input name="firstName" autocomplete="given-name" maxlength="50" required></label>
+          <label>Last name<input name="lastName" autocomplete="family-name" maxlength="50" required></label>
+        </div>
+        <label>Date of birth<input name="dob" type="date" autocomplete="bday" required></label>
+        {% endif %}
+        <label>Email address<input type="email" name="email" autocomplete="username" placeholder="you@example.com" required></label>
+        <label for="password-{{ loop.index }}">Password</label>
+        <div class="password">
+          <input id="password-{{ loop.index }}" type="password" name="password" autocomplete="{{ 'new' if signup else 'current' }}-password" required>
+          <button type="button" class="link reveal" aria-label="Show password">Show</button>
+        </div>
+        <p role="alert" class="error"></p>
+        <button type="submit">{{ 'Create account' if signup else 'Sign in' }}</button>
+        <p class="switch">
+          {{ 'Already have an account?' if signup else 'New to VisionCare?' }}
+          <button class="link" type="button">{{ 'Sign in' if signup else 'Create account' }}</button>
+        </p>
+      </form>
+      {% endfor %}
+      <p role="status"></p>
+    </div>
+  </div>
+</main>
+<script src="/static/auth.js"></script>
+{% endblock %}

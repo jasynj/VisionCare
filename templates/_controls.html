@@ -1,0 +1,10 @@
+<div class="pad" role="group" aria-label="Direction of the gap">
+  {% for name, angle in [('up-left',-45), ('up',0), ('up-right',45), ('left',-90), ('right',90), ('down-left',-135), ('down',180), ('down-right',135)] %}
+  <button data-direction="{{ name }}" aria-label="{{ name|replace('-', ' ')|capitalize }}">
+    <svg aria-hidden="true" viewBox="0 0 32 32" width="36" height="36" fill="none">
+      <path d="M16 27V5M6 15 16 5 26 15" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="rotate({{ angle }} 16 16)"/>
+    </svg>
+  </button>
+  {% endfor %}
+</div>
+<button class="secondary skip" data-direction="skip">Skip this question</button>

@@ -1,0 +1,72 @@
+:root {
+  --ink: #102c51;
+  --muted: #465e79;
+  --blue: #1258cf;
+  --deep: #0a43a5;
+  --sky: #eaf4ff;
+  --line: #d6e2ef;
+  --error: #af2335;
+  font: 100%/1.55 system-ui, sans-serif;
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body, h1, h2, p { margin: 0; }
+body { min-height: 100svh; overflow-wrap: anywhere; }
+h1, h2 { line-height: 1.18; letter-spacing: -.035em; }
+h1 { font-size: clamp(2rem, 4vw, 2.6rem); }
+h2 { font-size: 1.4rem; }
+p { color: var(--muted); }
+strong { color: var(--ink); }
+a, .link { color: var(--blue); font-weight: 600; text-underline-offset: .2em; }
+a:hover, .link:hover { color: var(--deep); text-decoration: underline; }
+:focus-visible { outline: 3px solid var(--deep); outline-offset: 4px; }
+button, input { font: inherit; }
+button, .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65rem;
+  min-height: 3rem;
+  padding: .75rem 1.4rem;
+  background: var(--blue);
+  color: white;
+  border: 0;
+  border-radius: .65rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+button:hover, .button:hover { background: var(--deep); color: white; text-decoration: none; }
+button:disabled { cursor: wait; opacity: .7; }
+.link, .link:hover { background: none; padding: .5rem .25rem; }
+.secondary { background: var(--sky); color: var(--deep); }
+.error { color: var(--error); }
+.wrap { width: min(1100px, 90%); margin: auto; }
+header { border-bottom: 1px solid var(--line); }
+nav { display: flex; align-items: center; justify-content: space-between; min-height: 4.8rem; }
+nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.brand { display: inline-flex; align-items: center; gap: .5rem; color: var(--ink); font-size: 1.4rem; font-weight: 750; letter-spacing: -.05em; }
+.stage { width: min(90%, 32rem); margin: clamp(2rem, 8vh, 6rem) auto; }
+.stage > * + * { margin-top: 1.25rem; }
+.stage button, .stage .button { width: 100%; }
+.steps { padding: 0; list-style: none; counter-reset: step; }
+.steps li { display: flex; gap: 1rem; align-items: baseline; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.steps li::before {
+  counter-increment: step;
+  content: counter(step);
+  flex: none;
+  background: var(--sky);
+  color: var(--deep);
+  font-weight: 700;
+  border-radius: 50%;
+  width: 2rem;
+  line-height: 2rem;
+  text-align: center;
+}
+@media(max-width: 36rem) {
+  nav { min-height: 4rem; }
+  .brand { font-size: 1.2rem; }
+  .brand img { width: 34px; }
+}

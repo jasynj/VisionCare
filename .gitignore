@@ -1,1 +1,24 @@
-env
+# Local settings and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.vscode/
+.DS_Store
+
+# Private application data
+instance/
+*.db
+*.db-*
+*.sqlite*
+*.log
+
+# Local development and previews
+env/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.impeccable/
+brag-output/

@@ -1,126 +1,20 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Vision Test Controller</title>
-    <style>
-      body {
-        font-family: Arial, sans-serif;
-        background-color: #f8f8f8;
-        text-align: center;
-        padding: 2rem;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        height: 100vh;
-      }
-
-      h2 {
-        color: #333;
-        margin-bottom: 2rem;
-      }
-
-      .control-box {
-        display: grid;
-        grid-template-columns: repeat(3, 120px);
-        grid-template-rows: repeat(3, 120px);
-        gap: 20px;
-        justify-content: center;
-        align-items: center;
-      }
-
-      .control-box button {
-        font-size: 28px;
-        width: 100%;
-        height: 100%;
-        cursor: pointer;
-        border-radius: 20px;
-        border: 3px solid #333;
-        background-color: #fff;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-        transition: transform 0.2s, background-color 0.2s;
-      }
-
-      .control-box button:hover {
-        background-color: #e0e0e0;
-        transform: scale(1.05);
-      }
-
-      /* Make center empty */
-      .empty {
-        background: none;
-        border: none;
-        box-shadow: none;
-        cursor: default;
-      }
-
-      .skip-button {
-        margin-top: 20px;
-        padding: 20px;
-        width: calc(70px * 3 + 20px * 2);
-        height: 70px;
-        font-size: 18px;
-        border-radius: 12px;
-        border: 2px solid #333;
-        background-color: #fff;
-        font-weight: bold;
-        cursor: pointer;
-      }
-
-      .skip-button:hover {
-        background-color: #e0e0e0;
-      }
-    </style>
-  </head>
-  <body>
-    <h2>Use the controls below to answer</h2>
-
-    <div class="control-box">
-      <button onclick="sendAnswer('up-left')">↖</button>
-      <button onclick="sendAnswer('up')">↑</button>
-      <button onclick="sendAnswer('up-right')">↗</button>
-
-      <button onclick="sendAnswer('left')">←</button>
-      <button class="empty"></button>
-      <!-- center empty -->
-      <button onclick="sendAnswer('right')">→</button>
-
-      <button onclick="sendAnswer('down-left')">↙</button>
-      <button onclick="sendAnswer('down')">↓</button>
-      <button onclick="sendAnswer('down-right')">↘</button>
-    </div>
-
-    <button class="skip-button" onclick="sendAnswer('skip')">SKIP</button>
-
-    <script>
-      const token = new URLSearchParams(window.location.search).get("token");
-
-      function sendAnswer(direction) {
-        fetch("/submit_direction", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ token, direction }),
-        });
-      }
-
-      function checkIfTestFinished() {
-        fetch(`/check_finished/${token}`)
-          .then((res) => res.json())
-          .then((data) => {
-            if (data.finished) {
-              document.body.innerHTML = `
-              <h2>Test Completed ✅</h2>
-              <p>Right Eye: ${data.right_eye}/8 (${data.right_acuity})</p>
-              <p>Left Eye: ${data.left_eye}/8 (${data.left_acuity})</p>
-            `;
-            } else {
-              setTimeout(checkIfTestFinished, 1000);
-            }
-          });
-      }
-
-      checkIfTestFinished();
-    </script>
-  </body>
-</html>
+{% extends 'base.html' %}
+{% block title %}Phone controller{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/test.css">{% endblock %}
+{% block content %}
+<main class="remote">
+  <div id="controls">
+    <h1>Where’s the gap?</h1>
+    <p>Look at the C on your laptop. Tap the arrow that points toward its opening.</p>
+    {% include '_controls.html' %}
+  </div>
+  <p id="feedback" role="status"></p>
+  <section id="complete" hidden>
+    <h1>Test complete</h1>
+    <p id="right"></p>
+    <p id="left"></p>
+    <a class="button" href="/dashboard">View dashboard</a>
+  </section>
+</main>
+<script src="/static/controller.js"></script>
+{% endblock %}

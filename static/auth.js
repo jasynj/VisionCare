@@ -1,107 +1,70 @@
-// Toggle between the signup and login forms
-function toggleForms() {
-  const signupForm = document.getElementById("signup-form");
-  const loginForm = document.getElementById("login-form");
-  const toggleLink = document.querySelector(".toggle-link");
+const login = document.querySelector("#login");
+const signup = document.querySelector("#signup");
+const notice = document.querySelector("[role=status]");
 
-  if (loginForm.classList.contains("hidden")) {
-    // Switch to signup form
-    loginForm.classList.remove("hidden");
-    signupForm.classList.add("hidden");
-    toggleLink.textContent = "Don't have an account? Sign Up";
-  } else {
-    // Switch to login form
-    signupForm.classList.remove("hidden");
-    loginForm.classList.add("hidden");
-    toggleLink.textContent = "Already have an account? Log In";
+function switchForm(next) {
+  notice.textContent = "";
+  for (const form of [login, signup]) {
+    form.hidden = form !== next;
+    form.querySelector(".error").textContent = "";
+    form.elements.password.value = "";
+    if (form.elements.password.type === "text") form.querySelector(".reveal").click();
   }
+  document.title = next.querySelector("h1").textContent + " · VisionCare";
+  next.querySelector("h1").focus();
 }
 
-// Signup function
-function signupUser(e) {
-  e.preventDefault();
+for (const form of [login, signup]) {
+  const toggle = form.querySelector(".switch button");
+  toggle.onclick = () => switchForm(form === login ? signup : login);
+  const reveal = form.querySelector(".reveal");
+  reveal.onclick = () => {
+    const password = form.elements.password;
+    const show = password.type === "password";
+    password.type = show ? "text" : "password";
+    reveal.textContent = show ? "Hide" : "Show";
+    reveal.setAttribute("aria-label", reveal.textContent + " password");
+  };
 
-  const firstName = document.getElementById("firstName").value.trim();
-  const lastName = document.getElementById("lastName").value.trim();
-  const dob = document.getElementById("dob").value.trim();
-  const email = document.getElementById("signupEmail").value.trim();
-  const password = document.getElementById("signupPassword").value.trim();
-
-  if (!firstName || !lastName || !dob || !email || !password) {
-    alert("Please fill out all the fields.");
-    return;
-  }
-
-  fetch("/signup", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify({
-      firstName,
-      lastName,
-      dob,
-      email,
-      password,
-    }),
-  })
-    .then((response) => {
-      if (response.ok) {
-        return response.json();
-      } else {
-        return response.json().then((data) => {
-          throw new Error(data.error || "Signup error");
-        });
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    const error = form.querySelector(".error");
+    const submit = form.querySelector("[type=submit]");
+    const data = Object.fromEntries(new FormData(form));
+    notice.textContent = error.textContent = "";
+    for (const key in data) {
+      if (key !== "password") data[key] = data[key].trim();
+      if (!data[key]) {
+        error.textContent = "Complete all fields to continue.";
+        form.elements[key].focus();
+        return;
       }
-    })
-    .then((data) => {
-      alert(data.message);
-      toggleForms(); // Switch to login form upon successful signup
-    })
-    .catch((err) => {
-      alert("Signup failed: " + err.message);
-    });
+    }
+    toggle.disabled = submit.disabled = true;
+    try {
+      const response = await fetch("/" + form.id, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        error.textContent = response.status === 401
+          ? "Check your email address and password and try again."
+          : result.error || "Please try again.";
+      } else if (form === signup) {
+        signup.reset();
+        switchForm(login);
+        login.elements.email.value = data.email;
+        notice.textContent = "Account created. Sign in to continue.";
+        login.elements.password.focus();
+      } else {
+        location.assign(result.redirect);
+      }
+    } catch {
+      error.textContent = "Couldn’t reach VisionCare. Check your connection and try again.";
+    } finally {
+      toggle.disabled = submit.disabled = false;
+    }
+  };
 }
-
-// Login function
-function loginUser(e) {
-  e.preventDefault();
-
-  const email = document.getElementById("login-email").value.trim();
-  const password = document.getElementById("login-password").value.trim();
-
-  if (!email || !password) {
-    alert("Please provide email and password.");
-    return;
-  }
-
-  fetch("/login", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify({ email, password }),
-  })
-    .then((response) => {
-      if (response.ok) {
-        return response.json();
-      } else {
-        return response.json().then((data) => {
-          throw new Error(data.error || "Login error");
-        });
-      }
-    })
-    .then((data) => {
-      alert(data.message);
-      if (data.redirect) {
-        window.location.href = data.redirect;
-      } else {
-        alert("No redirect path provided.");
-      }
-    })
-    .catch((err) => {
-      alert("Login failed: " + err.message);
-    });
-}
-
-// Attach event listeners
-document.getElementById("signup-form").addEventListener("submit", signupUser);
-document.getElementById("login-form").addEventListener("submit", loginUser);

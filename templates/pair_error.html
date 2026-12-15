@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Phone setup{% endblock %}
+{% block navigation %}{% endblock %}
+{% block content %}
+<main class="stage">
+  {% if mismatch %}
+  <h1>Different accounts</h1>
+  <p>Sign out on this phone, then scan the code again to use the account on your laptop.</p>
+  <a class="button" href="/logout">Sign out</a>
+  {% else %}
+  <h1>Invalid pairing link</h1>
+  <p>Open the dashboard on your laptop, choose Start vision test and scan the code again.</p>
+  <a class="button" href="/dashboard">Go to dashboard</a>
+  {% endif %}
+</main>
+{% endblock %}

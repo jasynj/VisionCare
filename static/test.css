@@ -1,0 +1,33 @@
+.remote, .exam { text-align: center; width: min(90%, 44rem); margin: 0 auto; }
+.remote { max-width: 26rem; padding: clamp(1rem, 6vh, 4rem) 0; }
+.remote h1 { font-size: 2rem; }
+.remote p, #details { margin: 1rem 0; font-size: 1.125rem; white-space: pre-line; }
+.pad, .skip { width: min(100%, 22rem, 48svh); }
+.pad {
+  margin: 1.4rem auto 1rem;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .65rem;
+}
+.pad button {
+  padding: 0;
+  aspect-ratio: 1;
+  background: var(--sky);
+  color: var(--deep);
+  border: 1px solid #b2cef5;
+  border-radius: 1rem;
+}
+.pad button:nth-child(5) { grid-column: 3; }
+@media (hover:hover) { .pad button:hover { background: #d2e6ff; } }
+.pad button:active { background: var(--blue); color: white; }
+.skip { background: white; border: 1px solid var(--blue); }
+.exam { min-height: calc(100svh - 5rem); display: grid; align-content: center; padding: 1rem 0; }
+.exam .pad, .exam .skip { width: min(100%, 16rem, 38svh); }
+.exam .pad { margin-top: .7rem; }
+#progress { font-size: clamp(1.2rem, 3vw, 2rem); }
+canvas { display: block; margin: 0 auto; }
+#actions > * { margin: .4rem; }
+#feedback:not(:empty) { margin-top: 1rem; font-weight: 600; }
+@media(max-height: 34rem) {
+  .pad, .exam .pad { width: 11rem; }
+}

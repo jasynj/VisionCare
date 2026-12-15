@@ -8,7 +8,6 @@ from collections import defaultdict
 import uuid
 import qrcode
 import io
-import re
 
 
 app = Flask(__name__)
@@ -16,7 +15,7 @@ app = Flask(__name__)
 def home():
     return redirect('/login')
 
-app.secret_key = os.getenv('SECRET_KEY', 'fallback-secret')  # fallback is optional
+app.secret_key = os.getenv('SECRET_KEY') or os.urandom(32)
 app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('SQLALCHEMY_DATABASE_URI', 'sqlite:///vision_test.db')
 db = SQLAlchemy(app)
 CORS(app, supports_credentials=True)
@@ -42,11 +41,6 @@ class VisionTestResult(db.Model):
     right_eye_score = db.Column(db.Integer, nullable=False)
     left_eye_score = db.Column(db.Integer, nullable=False)
     timestamp = db.Column(db.DateTime, default=datetime.utcnow)
-
-# ==================== DEVICE DETECTOR ====================
-def is_mobile_device(user_agent):
-    mobile_regex = re.compile(r"iphone|android|blackberry|mobile|webos", re.IGNORECASE)
-    return mobile_regex.search(user_agent) is not None
 
 # ==================== AUTH & USER ROUTES ====================
 @app.route('/signup', methods=['POST'])
@@ -86,11 +80,7 @@ def login():
 
         session['user_id'] = user.id
 
-        user_agent = request.headers.get('User-Agent', '')
-        if is_mobile_device(user_agent):
-            return jsonify({'message': 'Login successful', 'redirect': '/start-test'})
-        else:
-            return jsonify({'message': 'Login successful', 'redirect': '/dashboard'})
+        return jsonify({'message': 'Login successful', 'redirect': '/dashboard'})
 
     return render_template('login.html')
 
@@ -112,11 +102,12 @@ def dashboard():
 
     test_results = [
         {
-            "date": r.timestamp.strftime('%B %d, %Y at %I:%M %p'),
-            "result": (
-                f"Right Eye: {r.right_eye_score}/8 ({calculate_visual_acuity(r.right_eye_score)}), "
-                f"Left Eye: {r.left_eye_score}/8 ({calculate_visual_acuity(r.left_eye_score)})"
-            )
+            "date": r.timestamp.strftime('%b %d, %Y'),
+            "time": r.timestamp.strftime('%I:%M %p UTC'),
+            "right": r.right_eye_score,
+            "left": r.left_eye_score,
+            "right_acuity": calculate_visual_acuity(r.right_eye_score),
+            "left_acuity": calculate_visual_acuity(r.left_eye_score),
         }
         for r in results
     ]
@@ -128,13 +119,13 @@ def dashboard():
     if results:
         latest = results[0]
         if latest.right_eye_score <= 3 or latest.left_eye_score <= 3:
-            recommendations.append("⚠️ Schedule a full eye exam. Your results suggest significant vision challenges.")
+            recommendations.append("Schedule a full eye exam. Your results suggest significant vision challenges.")
         elif latest.right_eye_score < 5 or latest.left_eye_score < 5:
-            recommendations.append("👓 Consider seeing an optometrist for corrective lenses.")
+            recommendations.append("Consider seeing an optometrist for corrective lenses.")
         elif latest.right_eye_score < 7 or latest.left_eye_score < 7:
             recommendations.append("Your vision may be slightly reduced. Try reading in better light.")
         elif latest.right_eye_score >= 7 and latest.left_eye_score >= 7:
-            recommendations.append("✅ Your vision is excellent. Keep up with regular checks!")
+            recommendations.append("Your vision is excellent. Keep up with regular checks!")
         if not recommendations:
             recommendations.append("Monitor your vision and retake the test in 1 month.")
 
@@ -153,7 +144,10 @@ def generate_qr():
         return redirect('/login')
 
     user = User.query.get(session['user_id'])
-    test_url = url_for('start_test', token=user.user_uuid, _external=True)
+    test_url = url_for(
+        'start_test', token=user.user_uuid, _external=True,
+        _scheme='https' if os.getenv('RENDER') else request.scheme,
+    )
 
 
     qr = qrcode.make(test_url)
@@ -167,16 +161,15 @@ def generate_qr():
 @app.route('/start-test')
 def start_test():
     token = request.args.get('token')
-    if 'user_id' not in session:
-        if token:
-            user = User.query.filter_by(user_uuid=token).first()
-            if user:
-                session['user_id'] = user.id
-            else:
-                return "Invalid token", 403
-        else:
-            return redirect('/login')
-    
+    if not token:
+        return redirect(url_for('dashboard'))
+    user = User.query.filter_by(user_uuid=token).first()
+    if not user:
+        return render_template("pair_error.html"), 403
+    if 'user_id' in session and session['user_id'] != user.id:
+        return render_template("pair_error.html", mismatch=True), 403
+    session['user_id'] = user.id
+    latest_directions.pop(token, None)
     # >>> Reset finished test if scanning again <<<
     if token in finished_tests:
         del finished_tests[token]
@@ -225,20 +218,6 @@ def submit_score():
 
 @app.route('/check_finished/<token>')
 def check_finished(token):
-    def calculate_visual_acuity(score, max_score=8):
-        acuity_scale = {
-            8: "20/20",
-            7: "20/25",
-            6: "20/30",
-            5: "20/40",
-            4: "20/50",
-            3: "20/60",
-            2: "20/80",
-            1: "20/100",
-            0: "worse than 20/100"
-        }
-        return acuity_scale.get(score, "Unknown")
-
     if token in finished_tests:
         right_score = finished_tests[token]['right_eye']
         left_score = finished_tests[token]['left_eye']
@@ -273,12 +252,18 @@ def my_results():
 @app.route('/controller')
 def controller():
     token = request.args.get('token')
-    return render_template("controller.html", token=token)
+    user = db.session.get(User, session['user_id']) if 'user_id' in session else None
+    if not user or user.user_uuid != token:
+        return render_template("pair_error.html"), 403
+    return render_template("controller.html", paired=True)
 
 @app.route('/test-display')
 def test_display():
     token = request.args.get('token')
-    return render_template("test_display.html", token=token)
+    user = db.session.get(User, session['user_id']) if 'user_id' in session else None
+    if not user or user.user_uuid != token:
+        return render_template("pair_error.html"), 403
+    return render_template("test.html", paired=True)
 
 @app.route('/mark_ready/<token>', methods=['POST'])
 def mark_ready(token):
@@ -321,10 +306,10 @@ def calculate_visual_acuity(score, max_score=8):
 
 
 # ==================== RUN ====================
-if __name__ == '__main__':
+# A fresh deployment has no bundled SQLite file, including under WSGI.
+if app.config['SQLALCHEMY_DATABASE_URI'].startswith('sqlite:'):
     with app.app_context():
         db.create_all()
-    app.run(host='0.0.0.0', port=5050, debug=True)
 
-
-
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=int(os.getenv('PORT', '5050')))

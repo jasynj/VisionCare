@@ -1,96 +1,47 @@
-body {
-    font-family: 'Poppins', sans-serif;
-    background-color:rgb(12, 205, 239);
-    margin: 0;
-    padding: 0;
-    color: #333;
-  }
-  
-  .top-bar {
-    background-color: #042c54;
-    color: white;
-    padding: 1rem 2rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  
-  .top-bar .logo {
-    font-weight: 600;
-    font-size: 1.2rem;
-  }
-  
-  .top-bar nav a {
-    color: white;
-    margin-left: 20px;
-    text-decoration: none;
-    font-weight: 500;
-  }
-  
+main.wrap { padding-top: clamp(1.75rem, 5vh, 3rem); }
+h1 { font-size: clamp(1.7rem, 3vw, 2.15rem); }
+.hero {
+  margin: 1.6rem 0 2.6rem;
+  padding: 2.5rem 4%;
+  border-radius: 1.25rem;
+  background: linear-gradient(90deg, var(--sky) max(42%, calc(100% - 28rem)), transparent max(65%, calc(100% - 18rem))),
+              var(--sky) url(coast.svg) right bottom / auto 108% no-repeat;
+}
+.hero h2 { font-size: clamp(1.65rem, 3vw, 2.2rem); }
+.hero p { max-width: min(43%, 36ch); margin: .8rem 0 1.5rem; font-size: 1.075rem; }
+.hero span { font-size: 1.35rem; line-height: 1; }
+.overview { display: grid; grid-template-columns: 2fr 1fr; gap: 5%; }
+.overview h2 { margin-bottom: 1.25rem; }
+.overview section + section { border-left: 1px solid var(--line); padding-left: 12%; }
+.empty { display: grid; justify-items: center; gap: .4rem; text-align: center; border: 1px solid var(--line); border-radius: .85rem; padding: 2rem 1rem; }
+.empty svg { color: var(--blue); margin-bottom: .45rem; }
+table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: left; }
+th, td { padding: .9rem .3rem; border-bottom: 1px solid var(--line); font-weight: 600; vertical-align: top; }
+th:first-child { width: 42%; }
+thead, small, footer { color: var(--muted); font-size: .9rem; }
+small { display: block; font-weight: 400; }
+footer { margin-top: 3rem; padding: 1.5rem 0; border-top: 1px solid var(--line); }
+dialog { width: min(90%, 28rem); padding: 2rem 1.4rem 1rem; border: none; border-radius: 1rem; text-align: center; color: var(--ink); }
+dialog::backdrop { background: rgb(8 28 60 / 55%); }
+dialog img { max-width: 100%; height: auto; }
+dialog p { margin: .8rem 0; }
+@media(max-width: 48rem) {
   .hero {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    background:rgb(28, 175, 183);
-    padding: 2rem;
-    align-items: center;
+    padding: 1.5rem 1.4rem 46vw;
+    margin: 1.2rem 0 2rem;
+    background: var(--sky) url(coast.svg) center bottom / 100% auto no-repeat;
   }
-  
-  .hero-text h1 {
-    font-size: 2.5rem;
-    margin-bottom: 0.5rem;
-  }
-  
-  .hero-text p {
-    font-size: 1rem;
-    margin-bottom: 1.5rem;
-  }
-  
-button {
-    padding: 0.75rem 1.5rem;
-    background-color: #042c54;
-    color: white;
-    border-radius: 5px;
-    text-decoration: none;
-    font-weight: 600;
-  }
-  
-  .hero-image img {
-    max-width: 400px;
-    border-radius: 10px;
-    box-shadow: 0 8px 16px rgba(0,0,0,0.1);
-  }
-  
-  .dashboard-cards {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2rem;
-    padding: 2rem;
-  }
-  
-  .card {
-    background: rgb(206, 251, 248);
-    flex: 1;
-    min-width: 280px;
-    padding: 1.5rem;
-    border-radius: 10px;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-  }
-  
-  .card h2 {
-    margin-top: 0;
-    color: #042c54;
-  }
-  
-  .card ul {
-    padding-left: 1.2rem;
-  }
-  
-  footer {
-    text-align: center;
-    padding: 1rem;
-    font-size: 0.85rem;
-    background: #042c54;
-    color: white;
-  }
-  
+  .hero p { max-width: 100%; margin-bottom: 1rem; font-size: 1rem; }
+  .overview { display: block; }
+  .overview section + section { border: none; padding: 0; margin-top: 2rem; }
+  .overview h2 { margin-bottom: 1rem; }
+  th, td { padding-inline: .1rem; }
+}
+
+.phone { display: none; }
+#history { scroll-margin-top: 1rem; }
+@media (pointer: coarse) and (max-width: 48rem), (pointer: coarse) and (max-height: 30rem) {
+  .laptop { display: none; }
+  p.phone { display: block; }
+  a.phone { display: inline-flex; }
+}

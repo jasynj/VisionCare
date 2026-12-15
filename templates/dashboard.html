@@ -1,196 +1,97 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vision Dashboard</title>
-    <link
-      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      rel="stylesheet"
-      href="{{ url_for('static', filename='dashboard.css') }}"
-    />
-    <style>
-      body {
-        font-family: "Poppins", sans-serif;
-        background-color: rgb(12, 205, 239);
-        margin: 0;
-        padding: 0;
-        color: #333;
-      }
-
-      .top-bar {
-        background-color: #042c54;
-        color: white;
-        padding: 1rem 2rem;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      }
-
-      .top-bar .logo {
-        font-weight: 600;
-        font-size: 1.2rem;
-      }
-
-      .top-bar nav a {
-        color: white;
-        margin-left: 20px;
-        text-decoration: none;
-        font-weight: 500;
-      }
-
-      .hero {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        background: rgb(28, 175, 183);
-        padding: 2rem;
-        align-items: center;
-      }
-
-      .hero-text h1 {
-        font-size: 2.5rem;
-        margin-bottom: 0.5rem;
-      }
-
-      .hero-text p {
-        font-size: 1rem;
-        margin-bottom: 1.5rem;
-      }
-
-      button {
-        padding: 0.75rem 1.5rem;
-        background-color: #042c54;
-        color: white;
-        border-radius: 5px;
-        text-decoration: none;
-        font-weight: 600;
-      }
-
-      .hero-image img {
-        max-width: 400px;
-        border-radius: 10px;
-        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
-      }
-
-      .dashboard-cards {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 2rem;
-        padding: 2rem;
-      }
-
-      .card {
-        background: rgb(206, 251, 248);
-        flex: 1;
-        min-width: 280px;
-        padding: 1.5rem;
-        border-radius: 10px;
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
-      }
-
-      .card h2 {
-        margin-top: 0;
-        color: #042c54;
-      }
-
-      .card ul {
-        padding-left: 1.2rem;
-      }
-
-      footer {
-        text-align: center;
-        padding: 1rem;
-        font-size: 0.85rem;
-        background: #042c54;
-        color: white;
-      }
-    </style>
-  </head>
-  <body>
-    <header class="top-bar">
-      <div class="logo">👁️ VisionCare</div>
-      <nav>
-        <a href="/dashboard">Dashboard</a>
-        <a href="/start-test">Take Test</a>
-        <a href="/logout">Logout</a>
-      </nav>
-    </header>
-
-    <section class="hero">
-      <div class="hero-text">
-        <h1>Welcome, {{ user.first_name }}</h1>
-        <p>Ready to check your vision today?</p>
-        <button onclick="showQR()">Start New Vision Test</button>
-        <img id="qr-code" style="margin-top: 1rem; display: none" width="200" />
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/dashboard.css">{% endblock %}
+{% block navigation %}<a href="/logout">Sign out</a>{% endblock %}
+{% block content %}
+<main class="wrap">
+  <h1>Welcome, {{ user.first_name }}</h1>
+  <section class="hero">
+    <h2>Check your vision</h2>
+    <p class="laptop">View the test on your laptop and use your phone to answer.</p>
+    <p class="phone">Start the test on your laptop, then scan the code with this phone’s camera.</p>
+    <button class="laptop" id="pair">Start vision test <span aria-hidden="true">→</span></button>
+    <a class="phone button" href="#history">View test history</a>
+  </section>
+  <div class="overview">
+    <section>
+      <h2 id="history" tabindex="-1">Test history</h2>
+      {% if test_results %}
+      <table aria-label="Vision test results">
+        <thead><tr><th scope="col">Date</th><th scope="col">Right eye</th><th scope="col">Left eye</th></tr></thead>
+        <tbody>
+        {% for r in test_results %}
+          <tr>
+            <th scope="row">{{ r.date }}<small>{{ r.time }}</small></th>
+            <td>{{ r.right }}/8<small>{{ r.right_acuity }}</small></td>
+            <td>{{ r.left }}/8<small>{{ r.left_acuity }}</small></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty">
+        <svg width="44" height="44" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="8" y="5" width="24" height="31" rx="4"/>
+          <rect x="14" y="3" width="12" height="6" rx="2" fill="white"/>
+          <path d="M14 17h12m-12 6h12m-12 6h7"/>
+        </svg>
+        <strong>No tests yet</strong>
+        <p>Your results will appear here after your first test.</p>
       </div>
-      <div class="hero-image">
-        <img
-          src="https://images.unsplash.com/photo-1588776814546-cf1e6f24a28e?auto=format&fit=crop&w=800&q=80"
-          alt="Eye Care"
-        />
-      </div>
+      {% endif %}
     </section>
-
-    <section class="dashboard-cards">
-      <div class="card">
-        <h2>🧪 Your Test History</h2>
-        {% if test_results %}
-        <ul>
-          {% for result in test_results %}
-          <li><strong>{{ result.date }}</strong> — {{ result.result }}</li>
-          {% endfor %}
-        </ul>
-        {% else %}
-        <p>No vision tests yet. Start your first one now!</p>
-        {% endif %}
-      </div>
-
-      <div class="card">
-        <h2>👁 Recommendations</h2>
-        {% if recommendations %}
-        <ul>
-          {% for tip in recommendations %}
-          <li>{{ tip }}</li>
-          {% endfor %}
-        </ul>
-        {% else %}
-        <p>No recommendations yet. Take a test to get feedback!</p>
-        {% endif %}
-      </div>
+    <section>
+      <h2>Recommendations</h2>
+      {% for tip in recommendations %}<p>{{ tip }}</p>
+      {% else %}<p>Complete a test to see feedback based on your latest results.</p>{% endfor %}
     </section>
+  </div>
+  <footer>VisionCare is a preliminary screening tool. It doesn’t replace a full eye exam.</footer>
+</main>
+<dialog aria-labelledby="pair-title">
+  <h2 id="pair-title">Connect your phone</h2>
+  <p>Keep this page open on your laptop. Scan the code with your phone’s camera and follow the setup steps.</p>
+  <img width="228" height="228" alt="Scan with your phone to connect to this account">
+  <p role="status">Waiting for your phone…</p>
+  <form method="dialog"><button class="link">Cancel</button></form>
+</dialog>
+<script>
+  const dialog = document.querySelector("dialog");
+  const qr = dialog.querySelector("img");
+  const message = dialog.querySelector("[role=status]");
+  const token = {{ token|tojson }};
+  let timer;
+  let poll;
 
-    <footer>
-      <p>&copy; 2025 VisionCare | Helping you see better, every day.</p>
-    </footer>
-
-    <script>
-      const token = "{{ token }}"; // Make sure you're passing the user's token (UUID) to the page
-
-      function checkIfReady() {
-        fetch(`/check_ready/${token}`)
-          .then((response) => response.json())
-          .then((data) => {
-            if (data.ready) {
-              window.location.href = `/test-display?token=${token}`; // ✅ Redirect to test-display page when ready
-            } else {
-              setTimeout(checkIfReady, 2000); // Check again after 2 seconds
-            }
-          })
-          .catch((err) => console.error("Error checking readiness:", err));
+  async function checkReady(signal) {
+    try {
+      const response = await fetch("/check_ready/" + token, {signal});
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      if (signal.aborted) return;
+      if (data.ready) {
+        location.assign("/test-display?token=" + token);
+        return;
       }
-
-      // Start checking as soon as the page loads:
-      checkIfReady();
-
-      function showQR() {
-        const img = document.getElementById("qr-code");
-        img.src = "/generate_qr";
-        img.style.display = "block";
-      }
-    </script>
-  </body>
-</html>
+      message.textContent = "Waiting for your phone…";
+    } catch {
+      if (signal.aborted) return;
+      message.textContent = "Connection lost. Retrying…";
+    }
+    timer = setTimeout(() => checkReady(signal), 1500);
+  }
+  document.querySelector("#pair").onclick = () => {
+    poll = new AbortController();
+    message.textContent = "Loading code…";
+    const {signal} = poll;
+    qr.onload = () => { if (!signal.aborted) checkReady(signal); };
+    qr.onerror = () => message.textContent = "Couldn’t load the code. Close and try again.";
+    qr.src = "/generate_qr";
+    dialog.showModal();
+  };
+  dialog.onclose = () => {
+    poll.abort();
+    clearTimeout(timer);
+  };
+</script>
+{% endblock %}
